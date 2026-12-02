@@ -51,7 +51,9 @@ main { position: relative; overflow: hidden; }
 .tag { font: 13px "JetBrains Mono"; color: var(--g); background: #000c; border: 1px solid var(--line); padding: 8px 12px; letter-spacing: 1px; }
 #tourwrap { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #0f1a0c; display: none; }
 #tourbar { height: 100%; width: 0; background: var(--g); box-shadow: 0 0 12px var(--g); }
-.empty { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; text-align: center; }
+.empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; cursor: pointer; }
+.empty p { color: var(--g); margin: 18px 0 0; font-size: 13px; }
+#hint.start { pointer-events: auto; cursor: pointer; border-color: var(--g); color: var(--g); }
 .empty div { font: 72px/0.9 "Anton"; color: #121a10; text-transform: uppercase; }
 body.built .empty { display: none; }
 @media (max-width: 820px) {
@@ -104,8 +106,8 @@ body.built .empty { display: none; }
 <main>
   <div id="view"></div>
   <div id="tourwrap"><div id="tourbar"></div></div>
-  <div class="empty"><div>PLAN<br>→ 3D</div></div>
-  <div class="hud"><div id="hint">Upload a plan to start</div><div class="tag">PONYBUILDS.COM</div></div>
+  <div class="empty" id="empty"><div>PLAN<br>→ 3D</div><p>Tap to upload a floor plan · or use the sample plan</p></div>
+  <div class="hud"><div id="hint" class="start">⬆ Tap here to upload a plan</div><div class="tag">PONYBUILDS.COM</div></div>
 </main>
 <script type="module" src="js/app.js"></script>
 </body>

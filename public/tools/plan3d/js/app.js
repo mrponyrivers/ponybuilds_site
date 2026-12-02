@@ -400,7 +400,8 @@ async function analyse(img, buildingWidth) {
   drawOverlay($("#overlay").getContext("2d"), model, img);
   $("#bw").value = model.buildingWidth.toFixed(2);
   $("#status").textContent = `Found ${model.rooms.length} rooms in ${Math.round(performance.now() - t0)} ms. Check the colours, then build.`;
-  document.body.classList.add("has-plan");
+  document.body.classList.add("has-plan"); $("#hint").classList.remove("start");
+  $("#hint").textContent = "Check the colours on the left, then press BUILD IN 3D";
   window.__plan3d = { model, rooms: model.rooms.length }; // for automated tests
 }
 $("#file").addEventListener("change", async e => {
@@ -412,6 +413,9 @@ const drop = $("#drop");
 ["dragover", "dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove("over")));
 drop.addEventListener("drop", async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) await analyse(await loadImage(URL.createObjectURL(f))); });
+const openPicker = () => { if (!state.built) $("#file").click(); };
+$("#empty").addEventListener("click", openPicker);
+$("#hint").addEventListener("click", () => { if (!state.model) openPicker(); });
 $("#sample").addEventListener("click", async () => analyse(await loadImage("samples/sample-apartment.png")));
 $("#rescale").addEventListener("click", () => state.img && analyse(state.img, parseFloat($("#bw").value)));
 $("#build").addEventListener("click", () => { if (state.model) { build(state.model); document.body.classList.add("built"); } });
