@@ -10,7 +10,7 @@
 @font-face { font-family: "JetBrains Mono"; src: url(assets/JetBrainsMono.ttf); font-weight: 100 800; font-display: swap; }
 :root { --g: #39ff14; --g2: #1f8f0b; --bg: #050606; --panel: #0b0e0c; --line: #1b2a17; --mut: #8fa58a; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: #e9f2e6; font: 14px/1.5 "JetBrains Mono", ui-monospace, monospace; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: #e9f2e6; font: 14px/1.5 "JetBrains Mono", ui-monospace, Menlo, monospace; }
 body { display: grid; grid-template-columns: 380px 1fr; height: 100dvh; overflow: hidden; }
 aside { background: var(--panel); border-right: 1px solid var(--line); padding: 22px 22px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; }
@@ -23,11 +23,20 @@ h1 em { color: var(--g); font-style: normal; }
 .step h2 { font: 20px/1 "Anton"; margin: 0 0 10px; letter-spacing: 1px; display: flex; gap: 10px; align-items: baseline; }
 .step h2 b { color: var(--g); font-weight: normal; }
 .step.dim { opacity: .38; pointer-events: none; }
-body.has-plan .s2, body.built .s3 { opacity: 1; pointer-events: auto; }
+body.has-plan .s2, body.built .s3, body.built .s4 { opacity: 1; pointer-events: auto; }
+.share { display: grid; gap: 6px; }
+.share p { margin: 0 0 8px; font-size: 11px; color: var(--mut); }
+.share button.big { font-size: 20px; }
+body.recording #savevideo { background: #ff2d55; border-color: #ff2d55; color: #fff; }
+.viewer-head { display: none; }
+body.viewer .viewer-head { display: block; }
+body.viewer .maker, body.viewer .s1, body.viewer .s2, body.viewer #savehtml, body.viewer #savehtml + p { display: none; }
+body.viewer #viewer-title { text-transform: uppercase; }
+.vhelp { color: var(--mut); font-size: 12px; }
 #drop { border: 1px dashed var(--g2); padding: 18px; text-align: center; cursor: pointer; display: block; color: var(--mut); }
 #drop.over, #drop:hover { border-color: var(--g); color: #fff; background: #0d1a09; }
 #file { display: none; }
-button { font: 13px "JetBrains Mono"; letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+button { font: 13px "JetBrains Mono", ui-monospace, Menlo, monospace; letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
   background: transparent; color: var(--g); border: 1px solid var(--g2); padding: 9px 12px; }
 button:hover, button.on { background: var(--g); color: #000; border-color: var(--g); }
 button.big { width: 100%; background: var(--g); color: #000; font: 22px/1 "Anton"; padding: 12px; letter-spacing: 1.5px; }
@@ -68,9 +77,14 @@ body.built .empty { display: none; }
 <body>
 <aside>
   <div class="brand"><div class="pb">PB</div><span>PONY BUILDS · TOOL 01</span></div>
-  <div>
+  <div class="maker">
     <h1>Floor plan <em>→</em><br>3D walkthrough</h1>
     <p class="prompt">upload a plan. walk through the home.</p>
+  </div>
+  <div class="viewer-head">
+    <h1 id="viewer-title">3D walkthrough</h1>
+    <p class="prompt" id="viewer-date"></p>
+    <p class="vhelp">Press <b>Auto tour</b> to walk through every room, or <b>Walk</b> to explore yourself.</p>
   </div>
 
   <section class="step s1">
@@ -97,7 +111,18 @@ body.built .empty { display: none; }
       <button data-mode="tour">Auto tour</button>
     </div>
     <p id="stats"></p>
-    <button id="glb" style="width:100%">Download 3D model (.glb)</button>
+  </section>
+
+  <section class="step s4 dim">
+    <h2><b>04</b> SAVE &amp; SHARE</h2>
+    <div class="share">
+      <button id="savehtml" class="big">Walkthrough file</button>
+      <p>One file with the whole 3D home. Opens in any web browser, works offline. Email it or send it on WhatsApp.</p>
+      <button id="savevideo">Tour video</button>
+      <p>Records the auto tour as a video for Instagram or clients (about 1 min, keep the tab open).</p>
+      <button id="glb">3D model (.glb)</button>
+      <p>For designers and 3D apps (Blender, SketchUp, AR).</p>
+    </div>
   </section>
 
   <p class="note">Visualisation only, not a construction drawing. Runs fully in your browser: your plan never leaves your device.<br>

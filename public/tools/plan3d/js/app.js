@@ -328,14 +328,15 @@ function tourPose(tr, timeSec) { // pure: where the camera should be at a given 
 }
 function stepTour(dt) {
   if (!tour) return;
-  tour.done = Math.min(tour.total, tour.done + dt);
+  if (rec && rec.ending) return; // holding the end card while recording
+  tour.done = Math.min(tour.total, tour.done + dt * (state.tourSpeed || 1));
   const pose = tourPose(tour, tour.done);
   walkPos.copy(pose.pos);
   let d = pose.yaw - look.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
   look.yaw += d * Math.min(1, dt * 3.2);
   look.pitch += (-0.05 - look.pitch) * Math.min(1, dt * 2); placeEye();
   $("#tourbar").style.width = (tour.done / tour.total * 100).toFixed(1) + "%";
-  if (tour.done >= tour.total) setMode("dollhouse");
+  if (tour.done >= tour.total) { if (rec) return finishRecording(); setMode("dollhouse"); }
 }
 
 // ---------- modes ----------
@@ -381,6 +382,7 @@ renderer.setAnimationLoop(() => {
   else if (state.mode === "tour") stepTour(dt);
   else orbit.update();
   renderer.render(scene, camera);
+  if (rec) drawRecFrame();
 });
 
 // ---------- loading a plan ----------
@@ -407,6 +409,7 @@ async function analyse(img, buildingWidth) {
 $("#file").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
   if (f.type === "application/pdf") { $("#status").textContent = "PDF: export the page as PNG or JPG first (PDF support comes in the kit)."; return; }
+  state.planName = f.name.replace(/\.[^.]+$/, "");
   await analyse(await loadImage(URL.createObjectURL(f)));
 });
 const drop = $("#drop");
@@ -416,7 +419,7 @@ drop.addEventListener("drop", async e => { e.preventDefault(); const f = e.dataT
 const openPicker = () => { if (!state.built) $("#file").click(); };
 $("#empty").addEventListener("click", openPicker);
 $("#hint").addEventListener("click", () => { if (!state.model) openPicker(); });
-$("#sample").addEventListener("click", async () => analyse(await loadImage("samples/sample-apartment.png")));
+$("#sample").addEventListener("click", async () => (state.planName = "sample-apartment", analyse(await loadImage("samples/sample-apartment.png"))));
 $("#rescale").addEventListener("click", () => state.img && analyse(state.img, parseFloat($("#bw").value)));
 $("#build").addEventListener("click", () => { if (state.model) { build(state.model); document.body.classList.add("built"); } });
 $("#glb").addEventListener("click", () => {
@@ -427,5 +430,112 @@ $("#glb").addEventListener("click", () => {
     a.download = "pony-builds-plan3d.glb"; a.click();
   }, console.error, { binary: true });
 });
+
+// ---------- save & share ----------
+const fileBase = () => "walkthrough-" + (state.planName || "plan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function saveBlob(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+// compact the grids (run-length) so the walkthrough file stays small
+const rle = (arr) => { const out = []; let v = arr[0], n = 0; for (const x of arr) { if (x === v) n++; else { out.push(v, n); v = x; n = 1; } } out.push(v, n); return out; };
+const unrle = (runs, Type) => { let len = 0; for (let i = 1; i < runs.length; i += 2) len += runs[i]; const a = new Type(len); let k = 0; for (let i = 0; i < runs.length; i += 2) { a.fill(runs[i], k, k + runs[i + 1]); k += runs[i + 1]; } return a; };
+function serializeModel(m) {
+  return { v: 1, name: state.planName || "plan", made: new Date().toISOString().slice(0, 10),
+    gw: m.gw, gh: m.gh, cell: m.cell, w: m.w, h: m.h, mpc: m.mpc, bbox: m.bbox, doorCount: m.doorCount, windowCount: m.windowCount,
+    buildingWidth: m.buildingWidth, buildingDepth: m.buildingDepth,
+    rooms: m.rooms.map(r => ({ id: r.id, area: r.area, cx: r.cx, cy: r.cy, cells: r.cells })),
+    grid: rle(m.grid), room: rle(m.room), outside: rle(m.outside) };
+}
+function deserializeModel(p) {
+  return { ...p, grid: unrle(p.grid, Uint8Array), room: unrle(p.room, Int16Array), outside: unrle(p.outside, Uint8Array) };
+}
+const toDataUrl = (text, type = "text/javascript") => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(new Blob([text], { type })); });
+async function exportWalkthrough() {
+  if (!state.built) return;
+  const btn = $("#savehtml"), label = btn.textContent; btn.textContent = "Packing the file…";
+  try {
+    const get = (rel) => fetch(new URL(rel, import.meta.url)).then(r => { if (!r.ok) throw new Error(rel); return r.text(); });
+    const [three, orbitJs, gltfJs, detectJs, appJs, page] = await Promise.all([
+      get("../vendor/three.module.js"), get("../vendor/addons/OrbitControls.js"), get("../vendor/addons/GLTFExporter.js"),
+      get("./detect.js"), get("./app.js"), get("../index.html")]);
+    const anton = await fetch(new URL("../assets/Anton-Regular.ttf", import.meta.url)).then(r => r.blob())
+      .then(b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }));
+    const map = { imports: { three: await toDataUrl(three), "plan3d/orbit": await toDataUrl(orbitJs), "plan3d/gltf": await toDataUrl(gltfJs), "plan3d/detect": await toDataUrl(detectJs) } };
+    const app = appJs.replace("../vendor/addons/OrbitControls.js", "plan3d/orbit").replace("../vendor/addons/GLTFExporter.js", "plan3d/gltf")
+      .replace('"./detect.js"', '"plan3d/detect"').replace(/<\/script/gi, "<\\/script");
+    const project = JSON.stringify(serializeModel(state.model)).replace(/</g, "\\u003c");
+    let html = page
+      .replace(/<script type="importmap">[\s\S]*?<\/script>/, () => `<script type="importmap">${JSON.stringify(map)}</script>`)
+      .replace(/<script type="module" src="js\/app.js"><\/script>/, () => `<script>window.__PLAN3D_PROJECT = ${project};</script>\n<script type="module">${app}</script>`)
+      .replace("url(assets/Anton-Regular.ttf)", () => `url(${anton})`)
+      .replace(/@font-face \{ font-family: "JetBrains Mono";[^}]*\}/, "")
+      .replace("<title>Plan → 3D Walkthrough · Pony Builds</title>", () => `<title>${(state.planName || "Home")} · 3D walkthrough</title>`);
+    saveBlob(new Blob([html], { type: "text/html" }), fileBase() + ".html");
+    btn.textContent = "Saved ✓"; setTimeout(() => (btn.textContent = label), 2500);
+  } catch (e) { console.error(e); btn.textContent = "Couldn't pack the file, try again"; setTimeout(() => (btn.textContent = label), 3000); }
+}
+
+// tour video, recorded right in the browser
+let rec = null;
+function pickMime() {
+  for (const t of ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"])
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
+  return "";
+}
+function drawRecFrame() {
+  const { g, W, H } = rec;
+  if (rec.ending) { // end card
+    g.fillStyle = "#050606"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#f4f8f2"; g.font = `${Math.round(H / 7)}px Anton, Impact, sans-serif`; g.textAlign = "center";
+    g.fillText((state.planName || "3D walkthrough").replace(/[-_]+/g, " ").toUpperCase().slice(0, 28), W / 2, H * 0.46);
+    g.fillStyle = "#39ff14"; g.font = `${Math.round(H / 26)}px ui-monospace, monospace`;
+    g.fillText("Made with ponybuilds.com/tools/plan3d", W / 2, H * 0.6);
+    return;
+  }
+  g.drawImage(renderer.domElement, 0, 0, W, H);
+  g.font = `${Math.round(H / 40)}px ui-monospace, monospace`; g.textAlign = "right";
+  g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(W - H * 0.44, H - H * 0.075, H * 0.42, H * 0.055);
+  g.fillStyle = "#39ff14"; g.fillText("ponybuilds.com", W - H * 0.04, H - H * 0.036);
+}
+function startRecording() {
+  if (!state.built || rec) return;
+  const mime = pickMime();
+  if (!mime || !HTMLCanvasElement.prototype.captureStream) { $("#hint").textContent = "This browser can't record video. Try Chrome or Safari."; return; }
+  const W = 1280, H = 720, c = document.createElement("canvas"); c.width = W; c.height = H;
+  rec = { g: c.getContext("2d"), W, H, chunks: [], mime, ending: false };
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+  const stream = c.captureStream(30);
+  rec.mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
+  rec.mr.ondataavailable = e => e.data.size && rec.chunks.push(e.data);
+  rec.mr.onstop = () => {
+    const blob = new Blob(rec.chunks, { type: mime.split(";")[0] });
+    saveBlob(blob, fileBase() + "-tour." + (mime.includes("mp4") ? "mp4" : "webm"));
+    window.__plan3dLastVideo = { size: blob.size, type: blob.type };
+    rec = null; document.body.classList.remove("recording");
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); resize(); setMode("dollhouse");
+    $("#savevideo").textContent = "Saved ✓"; setTimeout(() => ($("#savevideo").textContent = "Tour video"), 2500);
+  };
+  rec.mr.start(500); document.body.classList.add("recording");
+  $("#savevideo").textContent = "● Recording the tour…";
+  setMode("tour"); $("#hint").textContent = "Recording the tour. Keep this tab open until it finishes.";
+}
+function finishRecording() {
+  if (!rec || rec.ending) return;
+  rec.ending = true; drawRecFrame();
+  setTimeout(() => rec && rec.mr.state !== "inactive" && rec.mr.stop(), 1800);
+}
+$("#savehtml").addEventListener("click", exportWalkthrough);
+$("#savevideo").addEventListener("click", startRecording);
+
+// opened from a saved walkthrough file: build straight away, no upload needed
+if (window.__PLAN3D_PROJECT) {
+  const p = window.__PLAN3D_PROJECT;
+  state.planName = p.name; state.model = deserializeModel(p);
+  document.body.classList.add("viewer", "has-plan", "built"); $("#hint").classList.remove("start");
+  $("#viewer-title").textContent = p.name.replace(/[-_]+/g, " ");
+  $("#viewer-date").textContent = "Saved " + p.made;
+  build(state.model);
+}
 resize();
-window.__plan3dApi = { grabFrame: () => { renderer.render(scene, camera); renderer.shadowMap.autoUpdate = false; return renderer.domElement.toDataURL('image/jpeg', 0.9); }, setMode, analyse, loadImage, build: () => build(state.model), state, look, walkPos, keys, getTour: () => tour, spin: (a, elev = 0.95, dist = 1) => { const m = state.model, span = Math.max(m.buildingWidth, m.buildingDepth) * dist; camera.position.set(Math.sin(a) * span, span * elev, Math.cos(a) * span); camera.lookAt(0, 0, 0); orbit.target.set(0, 0, 0); }, seekTourSmooth: (sec, dt) => { if (!tour) return; tour.done = sec; const p = tourPose(tour, sec); walkPos.copy(p.pos); let d = p.yaw - look.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); look.yaw += d * Math.min(1, dt * 3.2); look.pitch = -0.05; placeEye(); $("#tourbar").style.width = (sec / tour.total * 100).toFixed(1) + "%"; }, seekTour: (sec) => { if (!tour) return; tour.done = sec; const p = tourPose(tour, sec); walkPos.copy(p.pos); look.yaw = p.yaw; look.pitch = -0.05; placeEye(); }, orbit, camera };
+window.__plan3dApi = { serializeModel, startRecording, finishRecording, getRec: () => rec, grabFrame: () => { renderer.render(scene, camera); renderer.shadowMap.autoUpdate = false; return renderer.domElement.toDataURL('image/jpeg', 0.9); }, setMode, analyse, loadImage, build: () => build(state.model), state, look, walkPos, keys, getTour: () => tour, spin: (a, elev = 0.95, dist = 1) => { const m = state.model, span = Math.max(m.buildingWidth, m.buildingDepth) * dist; camera.position.set(Math.sin(a) * span, span * elev, Math.cos(a) * span); camera.lookAt(0, 0, 0); orbit.target.set(0, 0, 0); }, seekTourSmooth: (sec, dt) => { if (!tour) return; tour.done = sec; const p = tourPose(tour, sec); walkPos.copy(p.pos); let d = p.yaw - look.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); look.yaw += d * Math.min(1, dt * 3.2); look.pitch = -0.05; placeEye(); $("#tourbar").style.width = (sec / tour.total * 100).toFixed(1) + "%"; }, seekTour: (sec) => { if (!tour) return; tour.done = sec; const p = tourPose(tour, sec); walkPos.copy(p.pos); look.yaw = p.yaw; look.pitch = -0.05; placeEye(); }, orbit, camera };
