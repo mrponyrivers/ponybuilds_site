@@ -1,0 +1,38 @@
+{
+  "updated": "2026-12-08",
+  "youtube": "https://www.youtube.com/@PonyBuilds",
+  "groups": [
+    { "id": "phone", "name": "Phone apps" },
+    { "id": "creator", "name": "Creator & film tools" },
+    { "id": "business", "name": "Running a business in France" },
+    { "id": "life", "name": "Everyday" }
+  ],
+  "tools": [
+    { "slug": "voice-inbox", "group": "phone", "name": "Voice Inbox", "line": "Tap, talk, done.", "what": "Say what's on your mind and it files itself: to-dos, ideas, notes and dates, each under the right business. Dates go to your calendar in one tap.", "image": "/tools/shots/icon-voice.jpg", "built": "2026-12-08", "status": "private" },
+    { "slug": "packages", "group": "phone", "name": "Packages", "line": "Every parcel, in English.", "what": "Paste a tracking number or the whole text message. La Poste, Colissimo and Chronopost updates show up in plain English, with the pickup point and the expected day.", "image": "/tools/shots/packages.jpg", "built": "2026-12-08", "status": "private" },
+    { "slug": "counter-talk", "group": "phone", "name": "Counter Talk", "line": "Speak English, show French.", "what": "A face-to-face translator for the bank, the post office or the pharmacy. Your words become big, polite French you can show and play out loud; their answer comes back in English.", "image": "/tools/shots/counter-talk.jpg", "built": "2026-12-08", "status": "private" },
+    { "slug": "photo-sorter", "group": "phone", "name": "Photo Sorter", "line": "Receipts filed. Personal stays personal.", "what": "Pick photos from your camera roll: receipts are read and filed, paperwork is saved to read later, and film references are kept with tags.", "image": "/tools/shots/photo-sorter.jpg", "built": "2026-12-08", "status": "private" },
+
+    { "slug": "plan3d", "group": "creator", "name": "Floor Plan → 3D", "line": "Walk through a floor plan.", "what": "Upload a floor plan and walk through the home in 3D, right in your browser. Download and share the walkthrough.", "href": "/tools/plan3d/", "image": "/tools/plan3d/samples/sample-apartment.png", "built": "2026-12-02", "status": "live" },
+    { "slug": "tutorial-maker", "group": "creator", "name": "Tutorial Maker", "line": "Raw recording in, tutorial out.", "what": "Turns a silent screen recording into a fast-paced tutorial and a Short: dead time cut, steps on screen, music, and every secret on screen found and blurred.", "built": "2026-12-02", "status": "private" },
+    { "slug": "screen-recorder", "group": "creator", "name": "Screen Recorder", "line": "Mark every step as you build.", "what": "Records a build with a marker at each step, so the edit almost makes itself.", "built": "2026-12-02", "status": "private" },
+    { "slug": "build-log", "group": "creator", "name": "Build Log", "line": "What you built, every day.", "what": "A daily log that turns into a weekly post, a recap Short and a case study.", "built": "2026-12-03", "status": "private" },
+    { "slug": "brand-kits", "group": "creator", "name": "Brand Kit Exporter", "line": "Every logo and colour, one click.", "what": "Exports every logo, font and colour for a brand into a folder ready to send.", "built": "2026-12-04", "status": "private" },
+    { "slug": "card-maker", "group": "creator", "name": "3D Business Card", "line": "A card people save in one tap.", "what": "An animated 3D business card on your phone with a QR code that saves straight into the other person's contacts.", "built": "2026-12-06", "status": "private" },
+    { "slug": "shot-library", "group": "creator", "name": "Shot Library", "line": "Every shot, tagged.", "what": "Every shot of my films cut out and tagged by size, angle, camera move, lens and light, with a recipe to shoot it again.", "built": "2026-12-05", "status": "private" },
+    { "slug": "music-studio", "group": "creator", "name": "Music Studio", "line": "Make the soundtrack in code.", "what": "A small studio for making original music for my films, exported as MP3 or WAV.", "built": "2026-12-08", "status": "private" },
+    { "slug": "festival-finder", "group": "creator", "name": "Festival Finder", "line": "Every AI film festival.", "what": "Deadlines, fees, whether AI is allowed, and filters for free entries and cash prizes.", "built": "2026-12-04", "status": "private" },
+    { "slug": "press-kit-maker", "group": "creator", "name": "Press Kit Maker", "line": "Film details in, press kit out.", "what": "Logline, director statement, bio and stills page for festival submissions.", "built": "2026-12-04", "status": "private" },
+
+    { "slug": "web-reader", "group": "business", "name": "French Web Reader", "line": "Any French page, in English.", "what": "Paste a link to a French website and read the whole page in plain English, with its links ready to open.", "built": "2026-12-06", "status": "private" },
+    { "slug": "form-reader", "group": "business", "name": "Form Reader", "line": "Every box, explained.", "what": "A photo or PDF of a French form becomes an English guide to every box: what it means and what to write.", "built": "2026-12-06", "status": "private" },
+    { "slug": "receipt-snapper", "group": "business", "name": "Receipt Snapper", "line": "Snap it, it's filed.", "what": "Photograph a receipt: shop, date, total, VAT and every line are read and filed by project.", "built": "2026-12-06", "status": "private" },
+    { "slug": "invoices", "group": "business", "name": "Invoices & Income Log", "line": "Every legal line, done for you.", "what": "Quotes and invoices with every mention French law asks for, and the income log every micro business must keep, filled in by itself.", "built": "2026-12-07", "status": "private" },
+    { "slug": "urssaf", "group": "business", "name": "URSSAF Helper", "line": "What to declare, by when.", "what": "Totals each quarter, estimates what you'll owe, and puts the deadlines on your calendar.", "built": "2026-12-07", "status": "private" },
+    { "slug": "contract-box", "group": "business", "name": "Contract Box", "line": "Know what you signed.", "what": "Any contract, French or English, in plain English beside the original, with the risks and the questions to ask. A rights map shows who holds what, where and until when.", "built": "2026-12-08", "status": "private" },
+    { "slug": "foreign-payments", "group": "business", "name": "Foreign Payments", "line": "Dollars to euros, the official way.", "what": "Payments in dollars or pounds go into the books in euros at the European Central Bank rate of that day, with the rate kept beside them.", "built": "2026-12-08", "status": "private" },
+
+    { "slug": "life-search", "group": "life", "name": "LIFE OS Search", "line": "One box for everything.", "what": "Search every client, contract, invoice, film, note and parcel in my command center at once. Press ⌘K from anywhere.", "built": "2026-12-08", "status": "private" },
+    { "slug": "money-radar", "group": "life", "name": "Money Radar", "line": "Find every subscription.", "what": "Budget, spending, bills and subscriptions in one place, with a helper to cancel the ones you don't use.", "built": "2026-12-03", "status": "private" }
+  ]
+}
