@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brand Deal Coach — Pony Builds</title>
+<meta name="description" content="Practise a brand deal before the real one. A brand makes you an offer, you push back, and a scorecard shows what you won and what you left on the table.">
+<meta property="og:title" content="Brand Deal Coach — Pony Builds">
+<meta property="og:description" content="Practise the money talk before the real one: a brand makes an offer, you negotiate, you get a scorecard.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ponybuilds.com/tools/deal-coach/">
+<meta property="og:image" content="https://ponybuilds.com/tools/shots/deal-coach.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ponybuilds.com/tools/shots/deal-coach.jpg">
+<meta name="theme-color" content="#000000">
+<style>
+@font-face { font-family: "Anton"; src: url(../plan3d/assets/Anton-Regular.ttf); font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(../plan3d/assets/JetBrainsMono.ttf); font-weight: 100 800; font-display: swap; }
+:root { --void:#000; --g:#39ff6a; --g2:#7dffa0; --moss:#0f5c27; --line:#123d1e; --panel:#030a05; --white:#f1f5f1; --ash:#8b968e;
+  --red:#ff4d5e; --amber:#ffc23d; --display:'Anton','Impact',sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--void); }
+body { color: var(--white); font: 15px/1.55 var(--mono); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+::selection { background: var(--g); color: #000; }
+:focus-visible { outline: 2px solid var(--g); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 14px clamp(16px,4vw,44px); background: linear-gradient(#000 70%, transparent); }
+.mark { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.mark b { font: 400 22px/1.25 var(--display); color: #000; background: var(--g); padding: 2px 7px 0; }
+.mark span { font: 20px var(--display); letter-spacing: .04em; }
+.bar nav { display: flex; gap: 22px; font-size: 14px; }
+.bar nav a { text-decoration: none; color: var(--ash); } .bar nav a:hover { color: var(--g); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px,4vw,44px) 80px; }
+header.top { padding: clamp(28px,6vw,64px) 0 18px; }
+.prompt { color: var(--g); font-size: 13px; margin-bottom: 12px; }
+.prompt::before { content: 'pony@builds:~$ '; color: var(--moss); }
+h1 { font: 400 clamp(48px,9vw,104px)/.95 var(--display); text-transform: uppercase; }
+h1 em { font-style: normal; color: var(--g); }
+.lede { color: var(--ash); max-width: 64ch; margin-top: 14px; }
+h2 { font: 400 clamp(26px,3.4vw,36px)/1 var(--display); text-transform: uppercase; margin: 36px 0 14px; display: flex; gap: 12px; align-items: baseline; }
+h2 b { color: var(--g); font-weight: 400; }
+h2 small { font: 13px var(--mono); color: var(--moss); text-transform: none; }
+.box { border: 1px solid var(--line); background: linear-gradient(180deg, var(--panel), #000); padding: 16px; }
+label { display: block; font-size: 12px; color: var(--ash); margin-bottom: 4px; letter-spacing: .04em; }
+input, textarea { width: 100%; background: #000; color: var(--white); border: 1px solid var(--line); padding: 10px; font: 15px var(--mono); }
+input:focus, textarea:focus { border-color: var(--g); outline: none; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.stats p { grid-column: 1 / -1; font-size: 12px; color: var(--ash); }
+button { font: 700 13px var(--mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; background: transparent; color: var(--g); border: 1px solid var(--moss); padding: 10px 14px; }
+button:hover { border-color: var(--g); background: #062010; }
+button.solid { background: var(--g); color: #000; border-color: var(--g); }
+button.solid:hover { filter: brightness(1.1); background: var(--g); }
+button.red { color: var(--red); border-color: #5c1620; } button.red:hover { background: #1c0508; border-color: var(--red); }
+button:disabled { opacity: .35; cursor: default; }
+.deals { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.deal { text-align: left; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--white); display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--panel), #000); min-height: 168px; }
+.deal:hover { border-color: var(--g); transform: translateY(-2px); background: linear-gradient(180deg, #05140a, #000); }
+.deal .ch { font-size: 11px; color: var(--g); letter-spacing: .08em; text-transform: uppercase; }
+.deal h3 { font: 400 22px/1.05 var(--display); text-transform: uppercase; }
+.deal p { font-size: 13px; color: var(--ash); }
+.deal .fair { margin-top: auto; font-size: 12px; color: var(--g2); }
+.deal.mine { border-style: dashed; }
+.own { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+.own .wide { grid-column: 1 / -1; }
+.ai { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--ash); margin-top: 14px; }
+.ai button[aria-pressed=true] { background: var(--g); color: #000; border-color: var(--g); }
+
+/* the practice room */
+.room { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; }
+#miniOffer { display: none; color: var(--g); font-weight: 700; }
+@media (max-width: 900px) { .room { grid-template-columns: 1fr; } #miniOffer { display: inline; } #roundNo { display: none; } .log { max-height: 55vh; } }
+.chat { border: 1px solid var(--line); background: #000; display: flex; flex-direction: column; min-height: 520px; }
+.chathead { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 13px; }
+.chathead b { font: 400 20px var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.chathead span { color: var(--ash); }
+.log { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: 62vh; }
+.msg { max-width: 82%; padding: 10px 13px; border: 1px solid var(--line); white-space: pre-wrap; }
+.msg.brand { align-self: flex-start; background: #06120a; }
+.msg.you { align-self: flex-end; background: var(--g); color: #000; border-color: var(--g); }
+.msg small { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .7; margin-bottom: 3px; }
+.msg.typing { color: var(--ash); }
+.try { padding: 10px 16px 0; border-top: 1px solid var(--line); }
+.try p { font-size: 11px; color: var(--moss); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chips button { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 12.5px; color: var(--g2); text-align: left; padding: 7px 10px; }
+.send { display: flex; gap: 8px; padding: 12px 16px 16px; }
+.send textarea { resize: none; height: 48px; }
+.side { display: flex; flex-direction: column; gap: 14px; }
+.big { font: 400 46px/1 var(--display); color: var(--g); }
+.small { font-size: 12px; color: var(--ash); }
+.meter { position: relative; height: 10px; background: #0a1a0e; border: 1px solid var(--line); margin: 12px 0 6px; }
+.meter i { position: absolute; top: -1px; bottom: -1px; background: #1a5a2a; }
+.meter u { position: absolute; top: -5px; width: 3px; height: 18px; background: var(--g); box-shadow: 0 0 10px var(--g); transition: left .4s; }
+.terms { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.terms li { font-size: 13px; padding-left: 14px; border-left: 3px solid var(--red); }
+.terms li.l1 { border-color: var(--amber); } .terms li.l2 { border-color: var(--g); }
+.terms li b { display: block; font-size: 11px; color: var(--ash); letter-spacing: .06em; text-transform: uppercase; font-weight: 400; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; } .acts button { flex: 1; }
+.hint { font-size: 13px; color: var(--g2); border-left: 3px solid var(--g); padding-left: 10px; }
+
+/* the scorecard */
+.score { display: grid; grid-template-columns: 220px 1fr; gap: 16px; margin-top: 16px; }
+@media (max-width: 760px) { .score { grid-template-columns: 1fr; } }
+.grade { font: 400 120px/1 var(--display); color: var(--g); text-align: center; }
+.grade.low { color: var(--amber); } .grade.none { color: var(--red); font-size: 56px; padding: 30px 0; }
+.score ul { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.score ul.good li::before { content: '✓ '; color: var(--g); }
+.score ul.tips li::before { content: '→ '; color: var(--amber); }
+.score h3 { font: 400 20px var(--display); text-transform: uppercase; margin: 14px 0 8px; }
+.score h3:first-child { margin-top: 0; }
+pre.email { white-space: pre-wrap; font: 13px/1.6 var(--mono); background: #000; border: 1px solid var(--line); padding: 14px; color: var(--white); }
+.note { font-size: 12px; color: #5d6f58; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 14px; }
+.note a { color: var(--g); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="mark" href="/" aria-label="Pony Builds home"><b>PB</b><span>PONY BUILDS</span></a>
+  <nav aria-label="Main"><a href="/#shipped">My builds</a><a href="/tools">Tools</a><a href="/#packs">Shop</a></nav>
+</div>
+
+<div class="wrap">
+  <header class="top">
+    <p class="prompt">./deal-coach --practice</p>
+    <h1>Brand Deal <em>Coach</em></h1>
+    <p class="lede">A brand sends you an offer. It's low, and the small print is worse. Practise saying no, naming your price and fixing the terms here, before the real email lands. At the end you get a score, what you left on the table, and a confirmation email ready to send.</p>
+  </header>
+
+  <!-- 1. setup -->
+  <section id="setup">
+    <h2><b>01</b> Your numbers <small>so the prices fit your channel</small></h2>
+    <div class="box stats">
+      <div><label for="ytViews">Average views on a long video</label><input id="ytViews" type="number" min="0" step="100" inputmode="numeric"></div>
+      <div><label for="shortViews">Average views on a Short / Reel</label><input id="shortViews" type="number" min="0" step="100" inputmode="numeric"></div>
+      <div><label for="yourName">Your name (for the email at the end)</label><input id="yourName" type="text" maxlength="40" autocomplete="name"></div>
+      <p>Look at your last 10 videos and take the middle one. These stay in your browser; nothing is sent anywhere.</p>
+    </div>
+
+    <h2><b>02</b> Pick a deal <small>real kinds of offers, made-up brands</small></h2>
+    <div class="deals" id="deals"></div>
+
+    <div class="box" id="ownBox" hidden>
+      <h3 style="font:400 22px var(--display);text-transform:uppercase">Your own deal</h3>
+      <p class="small">Got a real offer? Put it in and practise against it. Pick how many of each thing they want.</p>
+      <div class="own">
+        <div><label for="oBrand">Brand name</label><input id="oBrand" maxlength="40" placeholder="Acme"></div>
+        <div class="wide"><label for="oWhat">What they sell</label><input id="oWhat" maxlength="80" placeholder="a note-taking app"></div>
+        <div id="oCounts" class="wide own" style="margin:0"></div>
+        <div class="wide"><label for="oPerk">An extra they could add</label><input id="oPerk" maxlength="80" placeholder="a discount code for your audience"></div>
+        <div class="wide"><button class="solid" id="oGo">Start this deal</button> <button id="oCancel">Back</button></div>
+      </div>
+    </div>
+
+    <div class="ai" id="aiRow" hidden>
+      <span>The brand is played by</span>
+      <button id="modeBasic" aria-pressed="false">Quick brand</button>
+      <button id="modeAI" aria-pressed="true">Claude (talks like a real person)</button>
+    </div>
+  </section>
+
+  <!-- 2. practice -->
+  <section id="room" hidden>
+    <h2><b>03</b> <span id="roomTitle">Negotiate</span></h2>
+    <div class="room">
+      <div class="chat">
+        <div class="chathead"><div><b id="brandName"></b> <span id="brandWhat"></span></div><span><span id="roundNo"></span><span id="miniOffer"></span></span></div>
+        <div class="log" id="log" aria-live="polite"></div>
+        <div class="try" id="tryBox"><p>Try saying</p><div class="chips" id="chips"></div></div>
+        <form class="send" id="sendForm">
+          <textarea id="say" placeholder="Write your reply… e.g. My rate for this is €900." aria-label="Your reply"></textarea>
+          <button class="solid" type="submit">Send</button>
+        </form>
+      </div>
+      <aside class="side">
+        <div class="box">
+          <p class="small">Their offer now</p>
+          <div class="big" id="offer">€0</div>
+          <div class="meter" title="Green band: your fair price"><i id="band"></i><u id="pin"></u></div>
+          <p class="small">Your fair price for this: <span id="fair" style="color:var(--g2)"></span></p>
+        </div>
+        <div class="box">
+          <p class="small" style="margin-bottom:10px">The small print <span style="color:var(--red)">■</span> bad <span style="color:var(--amber)">■</span> half fixed <span style="color:var(--g)">■</span> fair</p>
+          <ul class="terms" id="terms"></ul>
+          <p class="small" id="perkLine" style="margin-top:12px"></p>
+        </div>
+        <p class="hint" id="hint"></p>
+        <div class="acts">
+          <button class="solid" id="acceptBtn">Accept offer</button>
+          <button class="red" id="walkBtn">Walk away</button>
+        </div>
+        <button id="restartBtn">Pick another deal</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. scorecard -->
+  <section id="result" hidden>
+    <h2><b>04</b> Your scorecard</h2>
+    <div class="score">
+      <div class="box"><div class="grade" id="grade"></div><p class="small" style="text-align:center" id="gradeLine"></p></div>
+      <div class="box">
+        <h3>What you did well</h3><ul class="good" id="good"></ul>
+        <h3>Next time</h3><ul class="tips" id="tips"></ul>
+        <div id="emailBox"><h3>Confirmation email</h3><p class="small" style="margin-bottom:8px">After a call, always put what you agreed in writing.</p><pre class="email" id="email"></pre>
+          <div class="acts" style="margin-top:10px"><button class="solid" id="copyBtn">Copy email</button></div></div>
+      </div>
+    </div>
+    <div class="acts" style="margin-top:16px"><button class="solid" id="againBtn">Try this deal again</button><button id="otherBtn">Pick another deal</button></div>
+  </section>
+
+  <p class="note">The brands here are made up. Prices are a rough guide from common creator rates, not a promise: your niche, audience and country change them. Built by <a href="https://www.youtube.com/@PonyBuilds" target="_blank" rel="noopener">Pony Builds</a>. More on the <a href="/tools">Tool Shelf</a>.</p>
+</div>
+
+<script src="coach.js"></script>
+<script>
+(() => {
+  const C = window.DealCoach, $ = id => document.getElementById(id);
+  const store = { get(k, d) { try { const v = localStorage.getItem('dealcoach.' + k); return v === null ? d : v; } catch { return d; } },
+                  set(k, v) { try { localStorage.setItem('dealcoach.' + k, v); } catch {} } };
+  $('ytViews').value = store.get('yt', 5000); $('shortViews').value = store.get('short', 10000); $('yourName').value = store.get('name', '');
+  const stats = () => ({ ytViews: Number($('ytViews').value) || 0, shortViews: Number($('shortViews').value) || 0 });
+  for (const [id, k] of [['ytViews', 'yt'], ['shortViews', 'short'], ['yourName', 'name']]) $(id).addEventListener('input', () => { store.set(k, $(id).value); if (id !== 'yourName') drawDeals(); });
+
+  let st = null, scen = null, ai = false, useAI = store.get('ai', '1') === '1', busy = false;
+
+  // ---------- step 2: the deals ----------
+  function drawDeals() {
+    const s = stats();
+    $('deals').innerHTML = C.SCENARIOS.map((d, i) => { const f = C.fairRange(s, d.deliver);
+      return `<button class="deal" data-i="${i}"><span class="ch">${esc(d.channel)}</span><h3>${esc(d.title)}</h3><p>${esc(d.hint)}</p><span class="fair">Fair price: ${C.money(f.low)}–${C.money(f.high)}</span></button>`; }).join('')
+      + `<button class="deal mine" data-i="own"><span class="ch">Your deal</span><h3>Practise a real offer</h3><p>Put in the brand and what they want. Same coach, your numbers.</p><span class="fair">Set it up →</span></button>`;
+  }
+  $('deals').addEventListener('click', e => { const b = e.target.closest('.deal'); if (!b) return;
+    if (b.dataset.i === 'own') { $('ownBox').hidden = false; $('ownBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    begin(C.SCENARIOS[Number(b.dataset.i)]); });
+  $('oCounts').innerHTML = Object.entries(C.DELIVERABLES).map(([k, d]) => `<div><label for="o_${k}">${esc(d.name)}</label><input id="o_${k}" type="number" min="0" max="20" value="${k === 'short' ? 1 : 0}"></div>`).join('');
+  $('oGo').onclick = () => { const o = { brand: $('oBrand').value || 'Acme', what: $('oWhat').value || 'a brand', perk: $('oPerk').value };
+    for (const k of Object.keys(C.DELIVERABLES)) o[k] = $('o_' + k).value; begin(C.custom(o)); };
+  $('oCancel').onclick = () => { $('ownBox').hidden = true; };
+
+  // ---------- the brand: Claude when the site has it, the built-in one otherwise ----------
+  fetch('/api/deal-coach').then(r => r.json()).then(j => { ai = !!j.ai; $('aiRow').hidden = !ai; paintMode(); }).catch(() => {});
+  function paintMode() { $('modeAI').setAttribute('aria-pressed', String(useAI)); $('modeBasic').setAttribute('aria-pressed', String(!useAI)); }
+  $('modeAI').onclick = () => { useAI = true; store.set('ai', '1'); paintMode(); };
+  $('modeBasic').onclick = () => { useAI = false; store.set('ai', '0'); paintMode(); };
+
+  // ---------- step 3: the practice room ----------
+  function begin(s) {
+    scen = s; st = C.start(s, stats());
+    $('setup').hidden = true; $('result').hidden = true; $('room').hidden = false; $('ownBox').hidden = true;
+    $('roomTitle').textContent = s.title; $('brandName').textContent = s.brand; $('brandWhat').textContent = '· ' + s.contact + ', partnerships';
+    $('hint').textContent = 'Coach: ' + s.hint;
+    const lo = 0, hi = Math.max(st.fair.high, st.max) * 1.25;
+    $('band').style.left = (st.fair.low - lo) / hi * 100 + '%'; $('band').style.width = (st.fair.high - st.fair.low) / hi * 100 + '%';
+    $('fair').textContent = C.money(st.fair.low) + '–' + C.money(st.fair.high);
+    draw(); window.scrollTo({ top: $('room').offsetTop - 60, behavior: 'smooth' }); $('say').focus({ preventScroll: true });
+  }
+
+  function draw() {
+    $('log').innerHTML = st.log.map(m => `<div class="msg ${m.from}"><small>${m.from === 'you' ? 'You' : esc(scen.contact + ' · ' + scen.brand)}</small>${esc(m.text)}</div>`).join('')
+      + (busy ? `<div class="msg brand typing"><small>${esc(scen.contact)}</small>typing…</div>` : '');
+    $('log').scrollTop = $('log').scrollHeight;
+    $('offer').textContent = st.offer > 0 ? C.money(st.offer) : 'Commission only';
+    const hi = Math.max(st.fair.high, st.max) * 1.25; $('pin').style.left = `calc(${Math.min(100, st.offer / hi * 100)}% - 1px)`;
+    $('terms').innerHTML = Object.keys(st.terms).map(k => `<li class="l${st.terms[k]}"><b>${esc(C.TERMS[k].label)}</b>${esc(C.TERMS[k].levels[st.terms[k]])}</li>`).join('');
+    $('perkLine').textContent = scen.perk ? (st.perkGiven ? '✓ Extra added: ' + scen.perk : 'Extra you could ask for: ' + scen.perk) : '';
+    $('roundNo').textContent = st.round ? 'Round ' + st.round : '';
+    $('miniOffer').textContent = 'Offer: ' + (st.offer > 0 ? C.money(st.offer) : 'commission');
+    const tries = busy ? [] : C.suggestions(st);
+    $('tryBox').hidden = !tries.length;
+    $('chips').innerHTML = tries.map(t => `<button type="button">${esc(t)}</button>`).join('');
+    const open = st.status === 'open' && !busy;
+    for (const id of ['acceptBtn', 'walkBtn']) $(id).disabled = !open;
+    $('acceptBtn').textContent = st.offer > 0 ? 'Accept ' + C.money(st.offer) : 'Accept offer';
+    $('say').disabled = !open; $('sendForm').querySelector('button').disabled = !open;
+    if (st.status !== 'open' && !busy) setTimeout(showScore, 900);
+  }
+  $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('say').value = b.textContent; $('say').focus(); });
+
+  async function reply(text) {
+    text = String(text || '').trim(); if (!text || busy || st.status !== 'open') return;
+    $('say').value = '';
+    if (!(ai && useAI)) { C.userTurn(st, text); return draw(); }
+    // Claude plays the brand; the coach still keeps the score.
+    st.log.push({ from: 'you', text }); st.round++;
+    const price = C.priceIn(text); if (price !== null) { st.counters++; if (st.firstCounter === null) st.firstCounter = price; }
+    if (C.PERK_RE.test(text)) st.perkAsked = true;
+    busy = true; draw();
+    try {
+      const r = await fetch('/api/deal-coach', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        brand: scen.brand, what: scen.what, contact: scen.contact, ask: scen.ask, perk: scen.perk, opening: st.opening, offer: st.offer, max: st.max,
+        openingLine: st.log[0].text, messages: st.log.slice(1).map(m => ({ from: m.from, text: m.text })),
+        terms: Object.keys(st.terms).map(k => ({ key: k, level: st.terms[k], now: C.TERMS[k].levels[0], half: C.TERMS[k].levels[1], fair: C.TERMS[k].levels[2] })) }) });
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      st.offer = j.offer; Object.assign(st.terms, j.terms); if (j.perk) st.perkGiven = true;
+      st.log.push({ from: 'brand', text: j.reply });
+      if (j.status === 'deal') st.status = 'deal';
+      if (j.status === 'walk') st.status = C.WALK_RE.test(text) ? 'walk' : 'brand-walked';
+      busy = false; draw();
+    } catch {
+      // Claude is busy or off: the built-in brand answers this turn instead.
+      st.log.pop(); st.round--; if (price !== null) { st.counters--; if (st.counters === 0) st.firstCounter = null; }
+      busy = false; useAI = false; paintMode(); C.userTurn(st, text); draw();
+    }
+  }
+  $('sendForm').addEventListener('submit', e => { e.preventDefault(); reply($('say').value); });
+  $('say').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); reply($('say').value); } });
+  $('acceptBtn').onclick = () => reply(st.offer > 0 ? `Deal, ${C.money(st.offer)} works for me.` : 'Deal, commission only works for me.');
+  $('walkBtn').onclick = () => reply('Thanks, but this doesn’t work for me. I’ll pass.');
+  $('restartBtn').onclick = $('otherBtn').onclick = () => { $('room').hidden = true; $('result').hidden = true; $('setup').hidden = false; drawDeals(); window.scrollTo({ top: $('deals').offsetTop - 120, behavior: 'smooth' }); };
+  $('againBtn').onclick = () => begin(scen);
+
+  // ---------- step 4: the scorecard ----------
+  let shown = null;
+  function showScore() {
+    if (shown === st || st.status === 'open') return; shown = st;
+    const sc = C.score(st);
+    $('grade').textContent = sc.grade;
+    $('grade').className = 'grade' + (!sc.done ? ' none' : /[CDF]/.test(sc.grade) ? ' low' : '');
+    $('gradeLine').textContent = sc.done ? `${C.money(sc.final)} · their top was ${C.money(sc.max)} · ${sc.points}/100` : (st.status === 'brand-walked' ? 'The brand left the talks.' : 'You walked away.');
+    $('good').innerHTML = (sc.good.length ? sc.good : ['You finished the talk. That is the hardest part.']).map(t => `<li>${esc(t)}</li>`).join('');
+    $('tips').innerHTML = (sc.tips.length ? sc.tips : ['Nothing to fix. Try a harder deal.']).map(t => `<li>${esc(t)}</li>`).join('');
+    const mail = C.recapEmail(st, $('yourName').value.trim());
+    $('emailBox').hidden = !mail; $('email').textContent = mail;
+    $('result').hidden = false; window.scrollTo({ top: $('result').offsetTop - 60, behavior: 'smooth' });
+  }
+  $('copyBtn').onclick = async () => { try { await navigator.clipboard.writeText($('email').textContent); $('copyBtn').textContent = 'Copied'; } catch { const r = document.createRange(); r.selectNodeContents($('email')); getSelection().removeAllRanges(); getSelection().addRange(r); $('copyBtn').textContent = 'Selected: press ⌘C'; } setTimeout(() => { $('copyBtn').textContent = 'Copy email'; }, 2000); };
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  drawDeals();
+  const q = new URLSearchParams(location.search).get('deal'); const pre = C.SCENARIOS.find(s => s.id === q); if (pre) begin(pre);
+})();
+</script>
+</body>
+</html>

@@ -246,6 +246,93 @@ app.get('/download', async (req, res) => {
   res.send(data);
 });
 
+// ---------- Brand Deal Coach: the brand played by Claude ----------
+// Optional. Without ANTHROPIC_API_KEY the page uses its built-in brand (public/tools/deal-coach/coach.js).
+const COACH_KEY = clean(process.env.ANTHROPIC_API_KEY);
+const COACH_MODEL = clean(process.env.COACH_MODEL) || 'claude-haiku-5-5';
+const COACH_URL = process.env.COACH_API_URL || 'https://api.anthropic.com/v1/messages'; // tests point this at a fake
+const COACH_PER_HOUR = Number(process.env.COACH_PER_HOUR || 40);   // replies per visitor per hour
+const COACH_PER_DAY = Number(process.env.COACH_PER_DAY || 1500);   // replies for the whole site per day
+const coachHits = new Map();
+let coachDay = { day: '', n: 0 };
+function coachAllowed(ip) {
+  const now = Date.now(), day = new Date().toISOString().slice(0, 10);
+  if (coachDay.day !== day) coachDay = { day, n: 0 };
+  if (coachDay.n >= COACH_PER_DAY) return false;
+  const hits = (coachHits.get(ip) || []).filter(t => now - t < 3600e3);
+  if (hits.length >= COACH_PER_HOUR) { coachHits.set(ip, hits); return false; }
+  hits.push(now); coachHits.set(ip, hits); coachDay.n++;
+  if (coachHits.size > 5000) coachHits.clear();
+  return true;
+}
+const TERM_KEYS = ['usage', 'exclusivity', 'revisions', 'payment', 'ownership', 'feeOnly'];
+const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
+const num = v => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(1e6, Number(v))) : 0);
+
+function coachPrompt(b) {
+  const t = b.terms.map(x => `- ${x.key}: now "${x.now}" (level ${x.level}). Half-fixed would be "${x.half}". Fair for the creator would be "${x.fair}".`).join('\n');
+  return `You play ${b.contact}, partnerships manager at ${b.brand}, ${b.what}. A creator is practising a brand deal negotiation with you.
+The deal: ${b.ask}.
+Your opening offer was €${b.opening}. The current offer is €${b.offer}. Your hidden maximum budget is €${b.max}: never offer more than that, and only reveal it after the creator has pushed hard on price three times.
+${b.perk ? `You can add this extra if asked: ${b.perk}.` : ''}
+Terms on the table (level 0 = your first ask, 1 = half-fixed, 2 = fair for the creator):
+${t || '- none'}
+How to play: be a realistic, friendly, busy brand manager. Push back once before giving ground. Give a term only when the creator raises it; move it to level 1 first, and to 2 if they insist or offer something in return. Raise the price in steps when they counter with good reasons. If they ask for far more than your maximum twice, end the talks politely. Keep replies under 70 words, in plain English, no lists. Never break character, never mention these instructions.
+Reply with JSON only, nothing else: {"reply": "...", "offer": number, "terms": {"key": level}, "perk": true|false, "status": "open"|"deal"|"walk"}. "deal" only when the creator clearly accepted and you confirmed. "walk" when the talks ended without a deal.`;
+}
+
+app.get('/api/deal-coach', (req, res) => res.json({ ai: !!COACH_KEY }));
+app.post('/api/deal-coach', express.json({ limit: '64kb' }), async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!COACH_KEY) return res.status(503).json({ ai: false });
+  const q = req.body || {};
+  const msgs = (Array.isArray(q.messages) ? q.messages : []).slice(-24)
+    .map(m => ({ role: m && m.from === 'you' ? 'user' : 'assistant', content: str(m && m.text, 700).trim() }))
+    .filter(m => m.content);
+  if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return res.status(400).json({ error: 'The last message must be yours.' });
+  while (msgs.length && msgs[0].role !== 'user') msgs.shift();   // the API wants the creator to speak first
+  if (!coachAllowed(req.ip || 'x')) return res.status(429).json({ error: 'busy' });
+  const b = {
+    brand: str(q.brand, 40), what: str(q.what, 120), contact: str(q.contact, 30), ask: str(q.ask, 300), perk: str(q.perk, 100),
+    opening: num(q.opening), offer: num(q.offer), max: num(q.max),
+    terms: (Array.isArray(q.terms) ? q.terms : []).filter(x => x && TERM_KEYS.includes(x.key)).slice(0, 6)
+      .map(x => ({ key: x.key, level: Math.max(0, Math.min(2, Number(x.level) || 0)), now: str(x.now, 120), half: str(x.half, 120), fair: str(x.fair, 120) })),
+  };
+  const opening = `(Your opening message was: "${str(q.openingLine, 700)}")`;
+  msgs[0] = { role: 'user', content: `${opening}\n\n${msgs[0].content}` };
+  try {
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 25000);
+    const r = await fetch(COACH_URL, {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'content-type': 'application/json', 'x-api-key': COACH_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: COACH_MODEL, max_tokens: 400, system: coachPrompt(b), messages: msgs }),
+    });
+    clearTimeout(timer);
+    if (!r.ok) { console.warn('[coach] model said', r.status); return res.status(502).json({ error: 'model' }); }
+    const data = await r.json();
+    const text = ((data.content || []).find(c => c.type === 'text') || {}).text || '';
+    const m = text.match(/\{[\s\S]*\}/);
+    const out = m ? JSON.parse(m[0]) : null;
+    if (!out || typeof out.reply !== 'string') return res.status(502).json({ error: 'shape' });
+    const terms = {};
+    for (const x of b.terms) {
+      const lv = out.terms && Number(out.terms[x.key]);
+      terms[x.key] = Number.isFinite(lv) ? Math.max(x.level, Math.min(2, Math.round(lv))) : x.level;   // terms only get better
+    }
+    res.json({
+      ai: true,
+      reply: str(out.reply, 700),
+      offer: Math.min(b.max, Math.max(b.offer, num(out.offer))),   // never below where it was, never above the ceiling
+      terms,
+      perk: !!out.perk,
+      status: ['open', 'deal', 'walk'].includes(out.status) ? out.status : 'open',
+    });
+  } catch (e) {
+    console.warn('[coach] failed', e.name === 'AbortError' ? 'timeout' : e.message);
+    res.status(502).json({ error: 'model' });
+  }
+});
+
 app.get('/healthz', async (req, res, next) => {
   if (req.query.check !== 'email') return next();
   if (!mailer) return res.json({ email: false });
@@ -258,6 +345,7 @@ app.get('/healthz', (req, res) => res.json({
   stripe_mode: !process.env.STRIPE_SECRET_KEY ? 'off' : (/^(sk|rk)_live_/.test(process.env.STRIPE_SECRET_KEY) ? 'live' : 'test'),
   webhook: !!process.env.STRIPE_WEBHOOK_SECRET,
   email: !!mailer,
+  deal_coach_ai: !!COACH_KEY,
   packs_unlocked: Object.keys(PACKS).filter(k => { try { return !!readPack(k); } catch { return false; } }),
 }));
 
