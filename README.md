@@ -26,6 +26,7 @@ Pack files sit in `packs/<pack>.enc`, locked with `PACK_KEY`, so nobody can grab
 | `SMTP_URL` | Email login, e.g. `smtps://you%40gmail.com:APP_PASSWORD@smtp.gmail.com:465` | for emails |
 | `MAIL_FROM` | e.g. `Pony Builds <you@gmail.com>` | for emails |
 | `SUPPORT_EMAIL` | Where buyers write for help (default hello@ponybuilds.com) | optional |
+| `ANTHROPIC_API_KEY` | Claude key from console.anthropic.com. Lets Claude play the brand in the Brand Deal Coach. Without it the coach uses its built-in brand. Limits: 40 replies per visitor per hour, 1,500 per day (`COACH_PER_HOUR`, `COACH_PER_DAY`) | optional |
 
 Check the setup at **ponybuilds.com/healthz**.
 

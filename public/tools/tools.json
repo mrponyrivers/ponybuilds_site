@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08",
+  "updated": "2026-12-11",
   "youtube": "https://www.youtube.com/@PonyBuilds",
   "groups": [
     { "id": "phone", "name": "Phone apps" },
@@ -14,6 +14,7 @@
     { "slug": "photo-sorter", "group": "phone", "name": "Photo Sorter", "line": "Receipts filed. Personal stays personal.", "what": "Pick photos from your camera roll: receipts are read and filed, paperwork is saved to read later, and film references are kept with tags.", "image": "/tools/shots/photo-sorter.jpg", "built": "2026-12-08", "status": "private" },
 
     { "slug": "plan3d", "group": "creator", "name": "Floor Plan → 3D", "line": "Walk through a floor plan.", "what": "Upload a floor plan and walk through the home in 3D, right in your browser. Download and share the walkthrough.", "href": "/tools/plan3d/", "image": "/tools/plan3d/samples/sample-apartment.png", "built": "2026-12-02", "status": "live" },
+    { "slug": "deal-coach", "group": "creator", "name": "Brand Deal Coach", "line": "Practise the money talk.", "what": "A brand sends a low offer with bad small print. Push back, name your price and fix the terms, then get a score, what you left on the table and a confirmation email. Seven example deals, or put in your own.", "href": "/tools/deal-coach/", "image": "/tools/shots/deal-coach.jpg", "built": "2026-12-11", "status": "live" },
     { "slug": "tutorial-maker", "group": "creator", "name": "Tutorial Maker", "line": "Raw recording in, tutorial out.", "what": "Turns a silent screen recording into a fast-paced tutorial and a Short: dead time cut, steps on screen, music, and every secret on screen found and blurred.", "built": "2026-12-02", "status": "private" },
     { "slug": "screen-recorder", "group": "creator", "name": "Screen Recorder", "line": "Mark every step as you build.", "what": "Records a build with a marker at each step, so the edit almost makes itself.", "built": "2026-12-02", "status": "private" },
     { "slug": "build-log", "group": "creator", "name": "Build Log", "line": "What you built, every day.", "what": "A daily log that turns into a weekly post, a recap Short and a case study.", "built": "2026-12-03", "status": "private" },
